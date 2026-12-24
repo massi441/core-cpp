@@ -58,6 +58,7 @@ public:
             return *this;
         }
 
+        this->freeAll();
         mArray = std::move(other.mArray);
         mDeleter = std::move(other.mDeleter);
 
@@ -67,6 +68,15 @@ public:
     void set(uint64_t index, T* ptr) {
         this->free(mArray[index]);
         mArray[index] = ptr;
+    }
+
+    /**
+     * Sets the pointer at the index, taking the ownership of it. It is freed with the array's own deleter
+     * @param index The index of the pointer to set
+     * @param ptr The pointer to take
+     */
+    void set(uint64_t index, std::unique_ptr<T, D> ptr) {
+        this->set(index, ptr.release());
     }
 
     template <typename ...Args>
@@ -152,9 +162,7 @@ public:
     const T* operator[](uint64_t index) const { return mArray[index]; }
 
     ~PointerArray() {
-        for (T* ptr : mArray) {
-            this->free(ptr);
-        }
+        this->freeAll();
     }
 
 private:
@@ -163,6 +171,12 @@ private:
 
     void free(T* ptr) const {
         mDeleter(ptr);
+    }
+
+    void freeAll() const {
+        for (T* ptr : mArray) {
+            this->free(ptr);
+        }
     }
 };
 
