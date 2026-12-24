@@ -59,6 +59,7 @@ public:
         }
 
         this->freeAll();
+        
         mArray = std::move(other.mArray);
         mDeleter = std::move(other.mDeleter);
 
